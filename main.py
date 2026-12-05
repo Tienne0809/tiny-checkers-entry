@@ -2,22 +2,19 @@ import json,os,sys,urllib.request as q
 E=os.environ["MAKEFUN_ENV_URL"]
 KV=190
 BG=(15000,25500,45000)
-S=[[-1]*4 for _ in range(32)];J=[[-1]*4 for _ in range(32)];PM=[0]*32;PK=[0]*32
-for a in range(32):
- r,f=a//4,(a&3)*2+(a//4&1)
- for d in range(4):
-  x=1 if d<2 else-1
-  y=-1 if d%2==0 else 1
-  b1,c1=r+x,f+y
-  if 0<=b1<8 and 0<=c1<8:S[a][d]=b1*4+(c1>>1)
-  b2,c2=r+2*x,f+2*y
-  if 0<=b2<8 and 0<=c2<8:J[a][d]=b2*4+(c2>>1)
- v=(0,0,2,4,7,11,16,0)[r]
- if 1<r<6 and 1<f<6:v+=3
- if f in(0,7):v-=1
- if r==0:v+=8 if f in(2,6)else 4 if f==4 else 0
- PM[a]=v
- PK[a]=3*(min(f,7-f)+min(r,7-r))-6
+def _mk():
+ D=((1,-1),(1,1),(-1,-1),(-1,1));S=[];J=[];PM=[];PK=[]
+ def L(r,f):
+  return r*4+(f>>1)if 0<=r<8 and 0<=f<8 else-1
+ for a in range(32):
+  r,f=a//4,(a&3)*2+(a//4&1)
+  S.append([L(r+x,f+y)for x,y in D])
+  J.append([L(r+2*x,f+2*y)for x,y in D])
+  v=(0,0,2,4,7,11,16,0)[r]+(3 if 1<r<6 and 1<f<6 else 0)-(f in(0,7))
+  if r==0:v+=8 if f in(2,6)else 4 if f==4 else 0
+  PM.append(v);PK.append(3*(min(f,7-f)+min(r,7-r))-6)
+ return S,J,PM,PK
+S,J,PM,PK=_mk()
 TT={};PL=[[],[]];ST=[];NL=[0,0];SC=[0]*3
 class TO(Exception):pass
 def C(b,a,x,d,p,c,o,s):
@@ -48,9 +45,9 @@ def G(b,s):
    if m>=0 and b[m]==0:qu.append(((a,m),(),1 if x%2 and(m>=28 if s>0 else m<4)else 0))
  return qu
 def AJ(x,a,f):
- SC[0]+=f*(100 if x%2 else KV)*(1-(x>2)*2)
- u=PM if x%2 else PK
- SC[1]+=f*(u[a]if x<3 else-u[31-a])
+ mn=x&1;sg=1 if x<3 else-1
+ SC[0]+=f*(100 if mn else KV)*sg
+ SC[1]+=f*sg*(PM if mn else PK)[a if sg>0 else 31-a]
 def do(b,m,s):
  p,c,w=m
  h,t=p[0],p[-1]
