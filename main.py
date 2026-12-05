@@ -8,9 +8,8 @@ def _mk():
   return r*4+(f>>1)if 0<=r<8 and 0<=f<8 else-1
  for a in range(32):
   r,f=a//4,(a&3)*2+(a//4&1)
-  S.append([L(r+x,f+y)for x,y in D])
-  J.append([L(r+2*x,f+2*y)for x,y in D])
-  v=(0,0,2,4,7,11,16,0)[r]+(3 if 1<r<6 and 1<f<6 else 0)-(f in(0,7))
+  S.append([L(r+x,f+y)for x,y in D]);J.append([L(r+2*x,f+2*y)for x,y in D])
+  v=(0,0,2,4,7,11,16,0)[r]+3*(1<r<6 and 1<f<6)-(f in(0,7))
   if r==0:v+=8 if f in(2,6)else 4 if f==4 else 0
   PM.append(v);PK.append(3*(min(f,7-f)+min(r,7-r))-6)
  return S,J,PM,PK
@@ -138,7 +137,9 @@ def D(g):
  o="".join(chr(97+(i%4)*2+(i//4&1))+str(i//4+1)for i in best[0])
  return o if o in l else l[0]
 def W(p,y):
- try:return json.load(q.urlopen(q.Request(E+p,json.dumps(y).encode(),{"content-type":"application/json"})))
+ try:
+  r=q.Request(E+p,json.dumps(y).encode(),{"content-type":"application/json"})
+  return json.load(q.urlopen(r))
  except Exception:sys.exit(1)
 def M():
  while 1:
